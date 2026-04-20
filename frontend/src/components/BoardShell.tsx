@@ -4,12 +4,13 @@ import { themeMap } from '../data/themes'
 import { initialPosts } from '../data/initialPosts'
 import Composer from './Composer'
 import PostCard from './PostCard'
-import { getLatestPost, getHistory } from '../api'
+import { getLatestPost, getHistory, getPostCount } from '../api'
 
 export default function BoardShell() {
   const [theme, setTheme] = useState<ThemeKey>('office')
   const [latestPost, setLatestPost] = useState<Post | null>(initialPosts[0] ?? null)
   const [historyPosts, setHistoryPosts] = useState<Post[]>(initialPosts.slice(1))
+  const [postCount, setPostCount] = useState<number | null>(null)
   const [loadingLatest, setLoadingLatest] = useState(true)
   const [loadingHistory, setLoadingHistory] = useState(true)
 
@@ -23,6 +24,10 @@ export default function BoardShell() {
       .then(posts => setHistoryPosts(posts))
       .catch(err => console.error('載入歷史訊息失敗：', err))
       .finally(() => setLoadingHistory(false))
+
+    getPostCount()
+      .then(count => setPostCount(count))
+      .catch(err => console.error('載入公告總數失敗：', err))
   }, [])
 
   const { className, title } = themeMap[theme]
@@ -68,7 +73,9 @@ export default function BoardShell() {
           )}
         </div>
 
-        <div className="section-title">歷史訊息</div>
+        <div className="section-title">
+          歷史訊息{postCount !== null ? `（共 ${postCount} 則）` : ''}
+        </div>
         <div className="history-area">
           {loadingHistory ? (
             <div className="empty">載入中...</div>
